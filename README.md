@@ -59,7 +59,7 @@ ibmcloud ce project create --name mindcare-ai
 ibmcloud ce secret create --name watsonx --from-literal WATSONX_API_KEY=<your-api-key>
 ibmcloud ce app create --name mindcare-ai --build-source https://github.com/<your-username>/<your-repo> \
   --port 8080 --env-from-secret watsonx \
-  --env WATSONX_PROJECT_ID=<your-project-id> --env WATSONX_URL=https://us-south.ml.cloud.ibm.com \
+  --env WATSONX_PROJECT_ID=1cb9baf3-4bb2-4978-8497-030aaaeb87a1 --env WATSONX_URL=https://us-south.ml.cloud.ibm.com \
   --env GRANITE_MODEL_ID=ibm/granite-3-8b-instruct
 ```
 
