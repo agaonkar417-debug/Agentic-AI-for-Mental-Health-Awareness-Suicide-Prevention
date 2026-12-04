@@ -13,7 +13,7 @@ Follow these steps on your own computer. Take a screenshot at each 📸 step —
 ## Part 2 – Build and run in IBM Bob (~15 min)
 
 1. Unzip `mindcare-ai.zip` and open the `mindcare-ai` folder in **IBM Bob** (File → Open Folder).
-2. Copy `.env.example` to `.env`. The Project ID of **IBM Project** (`1cb9baf3-4bb2-4978-8497-030aaaeb87a1`) is already filled in: add your API key, and set `WATSONX_URL` to your project's region (shown in watsonx.ai under your profile → region). Do **not** commit `.env`.
+2. Copy `.env.example` to `.env`. The Project ID of **IBM Project** (`5971bebd-0dbd-4ce9-8818-7c4d5498f7e2`) is already filled in: add your API key, and set `WATSONX_URL` to your project's region (shown in watsonx.ai under your profile → region). Do **not** commit `.env`.
 3. Give Bob these prompts one at a time (📸 screenshot Bob's chat + answer for each):
 
    **Prompt 1 – understand the project**
