@@ -35,7 +35,9 @@ Follow these steps on your own computer. Take a screenshot at each 📸 step —
 
 ## Part 3 – Deploy to IBM Cloud Code Engine (~15 min)
 
-Option A – from Bob's terminal with the IBM Cloud CLI (install: https://cloud.ibm.com/docs/cli):
+Option A – from Bob's terminal with the IBM Cloud CLI (install: https://cloud.ibm.com/docs/cli).
+
+> **Signed in to IBM Cloud with Microsoft?** Use `ibmcloud login --sso` (not a password). Press **Y** to open the browser, sign in with your Microsoft account, copy the one-time passcode it shows, and paste it back into the terminal. Never share that passcode or your API key with anyone.
 
 ```bash
 ibmcloud login --sso
