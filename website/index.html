@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindCare AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender and calm, everyday: a companion, never clinical
+   IDEA a quiet daily check-in journal you can talk to
+   PICTURE the live companion chat itself, large, beside a breathing orb
+   COLOUR white ground, ink #161616, blue #0f62fe field, teal #007d79 support, red #da1e28 only for crisis
+   TYPE IBM Plex Sans for display and text
+   LAYOUT laptop: blue band, title then chat (2/3) + check-in (1/3); phone: title, chat, check-in stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121619);--ink:light-dark(#161616,#f2f4f8);--soft:light-dark(#525252,#c6c6c6);--line:light-dark(#e0e0e0,#393939);--panel:light-dark(#f4f4f4,#1e2327);--card:light-dark(#ffffff,#22272b);--blue:#0f62fe;--blueband:light-dark(#0f62fe,#0b3a9a);--teal:light-dark(#007d79,#3ddbd9);--tealbg:light-dark(#d9fbfb,#0b3534);--red:light-dark(#da1e28,#ff8389);--redbg:light-dark(#fff1f1,#3a1517);--amber:light-dark(#8e6a00,#f1c21b);--amberbg:light-dark(#fcf4d6,#3a3010);--green:light-dark(#0e6027,#6fdc8c);--greenbg:light-dark(#defbe6,#0f2c18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:#161616;color:#fff}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+nav b{font-weight:600;font-size:17px;margin-right:auto}
+nav b span{color:#78a9ff;font-weight:400}
+nav a{text-decoration:none;font-size:14px;color:#c6c6c6;padding:6px 0}
+nav a:hover,nav a:focus-visible{color:#fff}
+.help{background:#da1e28;color:#fff!important;padding:8px 14px!important;font-weight:600}
+.hero{background:var(--blueband);color:#fff}
+.hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:600;text-wrap:balance;max-width:18ch}
+.hero p.lead{font-size:17px;max-width:60ch;margin:0 0 26px;color:#e5f0ff}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.box{background:var(--card);color:var(--ink);border-radius:4px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.box h2{font-size:18px;margin:0 0 4px;font-weight:600}
+.box .note{font-size:13px;color:var(--soft);margin:0 0 12px}
+#log{flex:1;min-height:340px;max-height:430px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 4px 8px 0}
+.m{max-width:85%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.5}
+.m.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.m.b{align-self:flex-start;background:var(--panel);border-bottom-left-radius:4px}
+.m.c{background:var(--redbg);border:2px solid var(--red)}
+.m ul{margin:6px 0 0;padding-left:18px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;margin-top:8px}
+.low{background:var(--greenbg);color:var(--green)}.moderate{background:var(--amberbg);color:var(--amber)}.high,.crisis{background:var(--redbg);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 12px;cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--blue)}
+form.send{display:flex;gap:8px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-bottom:2px solid var(--soft);background:var(--panel);color:var(--ink);border-radius:0;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+form.send input{flex:1}
+.btn{font:inherit;font-weight:600;font-size:15px;background:var(--blue);color:#fff;border:0;padding:10px 18px;min-height:44px;cursor:pointer}
+.btn:hover{background:#0050e6}
+.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+.btn.teal{background:var(--teal);color:light-dark(#fff,#08201f)}
+label{font-size:13px;color:var(--soft);display:block;margin:10px 0 4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-color:var(--teal)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:16px;border-bottom:1px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--soft)}
+.bar i{display:block;width:100%;background:var(--teal);border-radius:3px 3px 0 0}
+.bar.low i{background:var(--red)}
+.days{display:flex;gap:6px}.days span{flex:1;text-align:center;font-size:12px;color:var(--soft)}
+.fc{margin-top:12px;padding:12px;background:var(--tealbg);font-size:14px}
+.fc b{font-size:22px;display:block;white-space:nowrap}
+.fc.warn{background:var(--amberbg)}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13px;color:var(--soft)}
+.consent input{min-height:auto;width:20px;height:20px;margin-top:2px}
+h2.sec{font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:600;text-wrap:balance}
+p.sub{color:var(--soft);max-width:65ch;margin:0 0 24px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line)}
+.ag{background:var(--bg);padding:18px 16px}
+.ag svg{width:40px;height:40px;display:block;margin-bottom:10px}
+.ag h3{font-size:16px;margin:0 0 6px;font-weight:600}
+.ag p{font-size:14px;margin:0;color:var(--soft)}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 20px;font-size:14px}
+.route span{padding:8px 12px;background:var(--panel)}
+.route .g{background:var(--redbg);color:var(--red);font-weight:600}
+.route em{font-style:normal;color:var(--soft)}
+.calm{background:var(--panel)}
+.calmgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:center}
+.orbbox{display:grid;place-items:center;min-height:300px}
+.orb{width:min(240px,60vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9ef0f0,var(--teal) 60%,#004144);display:grid;place-items:center;color:#fff;font-weight:600;font-size:18px;transform:scale(.7);transition:transform 4s ease-in-out;box-shadow:0 20px 40px -20px #004144}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tip{background:var(--card);padding:16px;border:1px solid var(--line)}
+.tip h3{font-size:16px;margin:0 0 6px}
+.tip p{font-size:14px;margin:0;color:var(--soft)}
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.hl{border:2px solid var(--red);padding:18px;background:var(--redbg)}
+.hl b{display:block;font-size:30px;color:var(--red);white-space:nowrap}
+.hl p{margin:4px 0 0;font-size:14px}
+.tech{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px}
+.tech div{border-top:2px solid var(--blue);padding-top:10px}
+.tech h3{font-size:16px;margin:0 0 4px}
+.tech p{font-size:14px;margin:0;color:var(--soft)}
+footer{background:#161616;color:#c6c6c6;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+footer b{color:#fff}
+.sample{font-size:12px;color:var(--soft);margin-top:8px}
+@media(prefers-reduced-motion:reduce){.orb{transition:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.tech{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow .ag:last-child{grid-column:span 2}}
+@media(max-width:760px){.grid,.calmgrid,footer .wrap{grid-template-columns:minmax(0,1fr)}nav a:not(.help){display:none}}
+@media(max-width:600px){.tech{grid-template-columns:minmax(0,1fr)}.tips{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.flow .ag:last-child{grid-column:auto}#log{min-height:300px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <b>MindCare <span>AI</span></b>
+  <a href="#how">How it works</a><a href="#calm">Breathe</a><a href="#tech">Technology</a>
+  <a class="help" href="#help">Get help now</a>
+</div></nav>
+
+<header class="hero band"><div class="wrap">
+  <h1>A calm space to talk, check in and get help early</h1>
+  <p class="lead">MindCare AI listens with empathy, notices early signs of distress, forecasts stress peaks and connects you to people who can help. It is not a substitute for professional medical advice.</p>
+  <div class="grid">
+    <section class="box" aria-label="Companion chat">
+      <h2>Talk to MindCare</h2>
+      <p class="note">Runs in your browser with the same agent rules as the full app, which uses IBM Granite on watsonx.ai. Nothing you type leaves this page.</p>
+      <div id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="send" id="send"><input id="msg" autocomplete="off" placeholder="Share what's on your mind" aria-label="Your message"><button class="btn">Send</button></form>
+    </section>
+    <section class="box" aria-label="Daily check-in">
+      <h2>Daily check-in</h2>
+      <p class="note">Log mood and sleep. Three or more days unlock a stress forecast.</p>
+      <label for="mood">Mood today: <b id="moodv">5</b> / 10</label>
+      <input type="range" id="mood" min="1" max="10" value="5">
+      <div class="row2">
+        <div><label for="sleep">Sleep (hours)</label><input type="number" id="sleep" min="0" max="14" step="0.5" value="6.5"></div>
+        <div><label for="add">&nbsp;</label><button class="btn teal" id="add" style="width:100%">Save</button></div>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="days" id="days"></div>
+      <div class="fc" id="fc"></div>
+      <div class="consent"><input type="checkbox" id="consent"><label for="consent" style="margin:0">Alert my trusted contact if high-risk signals appear (opt-in)</label></div>
+      <p class="sample" id="samplenote">Showing six sample days. <button class="chip" id="reset" style="min-height:28px;padding:2px 10px">Clear</button></p>
+    </section>
+  </div>
+</div></header>
+
+<section class="band" id="how"><div class="wrap">
+  <h2 class="sec">Five agents, one safe conversation</h2>
+  <p class="sub">Every message passes the safety guard first. If it finds crisis language, everything else stops and you are shown human help straight away.</p>
+  <div class="route"><span>Your message</span><em>→</em><span class="g">Safety guard</span><em>→</em><span>IBM Bob orchestrator</span><em>→</em><span>Specialised agents</span><em>→</em><span>Reply, dashboard, alerts</span></div>
+  <div class="flow" id="flow"></div>
+</div></section>
+
+<section class="band calm" id="calm"><div class="wrap calmgrid">
+  <div class="orbbox"><div class="orb" id="orb">Ready</div></div>
+  <div>
+    <h2 class="sec">Two minutes of box breathing</h2>
+    <p class="sub">Breathe in for 4, hold for 4, out for 4, hold for 4. Follow the circle. It slows your heart rate and quiets anxious thoughts.</p>
+    <button class="btn teal" id="breathe">Start breathing</button>
+    <div class="tips" style="margin-top:24px" id="tips"></div>
+  </div>
+</div></section>
+
+<section class="band" id="help"><div class="wrap">
+  <h2 class="sec">If you are in danger, talk to a person now</h2>
+  <p class="sub">Trained counsellors are available day and night, free and confidential. If you are outside India, call your local emergency number.</p>
+  <div class="lines">
+    <div class="hl"><b>14416</b><p><strong>Tele-MANAS</strong> · Government of India mental health helpline · free, 24×7 · also 1-800-891-4416</p></div>
+    <div class="hl"><b>112</b><p><strong>Emergency services</strong> · India · police, ambulance and fire</p></div>
+    <div class="hl" style="border-color:var(--teal);background:var(--tealbg)"><b style="color:var(--teal)">Talk to someone</b><p>A friend, family member, teacher or college counsellor. Saying it out loud is a strong first step.</p></div>
+  </div>
+</div></section>
+
+<section class="band calm" id="tech"><div class="wrap">
+  <h2 class="sec">Built with IBM watsonx.ai and Granite</h2>
+  <p class="sub">A multi-agent system grounded in trusted sources, designed safety-first and deployable on IBM Cloud.</p>
+  <div class="tech">
+    <div><h3>IBM Bob</h3><p>Designs and orchestrates the agent workflow, including the crisis-escalation path.</p></div>
+    <div><h3>IBM Granite</h3><p>Generates warm, grounded replies and reasons about risk.</p></div>
+    <div><h3>watsonx.ai</h3><p>Model deployment, embeddings and AI governance.</p></div>
+    <div><h3>RAG knowledge base</h3><p>WHO mhGAP, NIMH guidance, PHQ-9 / GAD-7 signals, CBT and mindfulness techniques.</p></div>
+    <div><h3>IBM Cloud Code Engine</h3><p>Runs the Flask app as a container with secrets kept out of the code.</p></div>
+    <div><h3>Privacy by design</h3><p>Opt-in alerts only, encrypted storage, and you can delete your data at any time.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div><b>MindCare AI</b> · Agentic AI for Mental Health Awareness &amp; Suicide Prevention. A student project for the IBM University Engagement programme, built by Anup Gaonkar.</div>
+  <div>MindCare AI is a supportive tool, not a medical service, and does not diagnose or treat. In an emergency call <b>112</b>, or Tele-MANAS <b>14416</b>.</div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const AGENTS=[
+ ["Awareness & Education","Shares mindfulness, coping strategies and self-care, retrieved from trusted sources.","M8 30V12l12-6 12 6v18M14 30V17M26 30V17M8 30h24"],
+ ["Early Detection","Reads chats and check-ins for distress signals and assigns a risk level.","M6 20h6l4-9 6 18 4-9h8"],
+ ["Empathetic Support","Listens, validates feelings and suggests gentle next steps, always with a disclaimer.","M20 32s-12-7-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"],
+ ["Risk Prediction","Forecasts stress peaks from mood and sleep trends and plans prevention.","M6 30l8-8 6 5 12-14M26 13h6v6"],
+ ["Human Support","Connects you to helplines, counsellors and, with consent, a trusted contact.","M13 15a5 5 0 1 0 0-.1M27 15a5 5 0 1 0 0-.1M5 32c1-6 5-9 8-9s6 2 7 5c1-3 4-5 7-5s7 3 8 9"]
+];
+$("flow").innerHTML=AGENTS.map(a=>`<div class="ag"><svg viewBox="0 0 40 40" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${a[2]}"/></svg><h3>${a[0]} Agent</h3><p>${a[1]}</p></div>`).join("");
+
+const KB=[
+ ["breathing","Try box breathing: in for 4 seconds, hold 4, out 4, hold 4, for two minutes.","anxious anxiety panic stress stressed breathe calm nervous"],
+ ["grounding","Try 5-4-3-2-1 grounding: name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste.","panic overwhelmed overwhelm scared anxious racing thoughts"],
+ ["sleep","Keep a fixed bedtime, put screens away an hour before sleep, and skip caffeine after 4 pm.","sleep tired insomnia night awake rest can't cannot"],
+ ["exams","Study in 25-minute blocks with short breaks, focus on what you can control, and talk it through with a friend or mentor.","exam exams study studies test marks results college school deadline"],
+ ["lonely","Reach out to one person you trust today, even with a short message. Small plans with others help more than waiting to feel ready.","lonely alone isolated friends nobody matter ignored"],
+ ["low","Low days are real. Gentle movement, sunlight and writing down three small things you did today can lift the weight a little.","sad down low empty numb hopeless crying cry"],
+ ["selfcare","Regular meals, 20 minutes of movement, daylight and a short journal entry are a strong self-care base.","tips self-care self care help better habits routine"]
+];
+const CRISIS=[/kill(ing)? myself/,/end(ing)? my (own )?life/,/take my (own )?life/,/suicid/,/(want|wanna|going) to die/,/wish i (was|were) dead/,/don'?t want to (live|be alive|be here|exist)/,/no (point|reason) (of |in |to )?(living|live|going on)/,/point of living/,/not worth living/,/end it all/,/can'?t go on/,/self[- ]?harm/,/hurt(ing)? myself/,/cut(ting)? myself/,/better off without me/,/overdose/,/marna chahta/,/marna chahti/,/jeena nahi/,/khudkushi/,/a+tmahatya/];
+const DISTRESS={hopeless:3,worthless:3,alone:2,lonely:2,empty:2,matter:1,anxious:2,panic:2,stressed:1,"can't sleep":2,"cannot sleep":2,tired:1,cry:2,crying:2,burden:3,trapped:3,sad:1,numb:2};
+const norm=t=>t.toLowerCase().replace(/[‘’]/g,"'");
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+
+function detect(t){
+  const l=norm(t);
+  if(CRISIS.some(r=>r.test(l)))return{level:"crisis",signals:["self-harm language"]};
+  const sig=Object.keys(DISTRESS).filter(w=>new RegExp("\\b"+reEsc(w)+"\\b").test(l));
+  const sc=sig.reduce((a,w)=>a+DISTRESS[w],0);
+  return{level:sc>=6?"high":sc>=3?"moderate":"low",signals:sig};
+}
+function retrieve(t){
+  const words=norm(t).match(/[a-z']+/g)||[];
+  const ranked=KB.map(k=>[k,words.filter(w=>k[2].split(" ").includes(w)).length]).sort((a,b)=>b[1]-a[1]);
+  const hits=ranked.filter(r=>r[1]>0).slice(0,2).map(r=>r[0][1]);
+  return hits.length?hits:[KB[6][1]];
+}
+const OPEN={low:"Thanks for sharing that with me.",moderate:"That sounds really heavy, and it makes sense that you feel this way. You are not alone in it.",high:"I'm really glad you told me. What you're feeling matters, and you deserve support right now."};
+const consentOn=()=>$("consent").checked;
+const HELP=`<br><br><strong>Talk to a person now:</strong><br>Tele-MANAS <strong>14416</strong> (free, 24×7) · Emergency <strong>112</strong>`;
+
+function reply(t){
+  const r=detect(t);
+  if(r.level==="crisis"){
+    return{cls:"b c",html:`I'm really sorry you're feeling this way, and I'm glad you told me. You don't have to face this alone. Please reach out right now to someone trained to help:${HELP}${consentOn()?"<br><br><em>Your trusted contact has been alerted, as you asked.</em>":"<br><br>Would you like to tell someone you trust? You can turn on alerts in the check-in panel."}<br><span class="tag crisis">Risk: crisis · escalated to human support</span>`};
+  }
+  const tips=retrieve(t);
+  let h=`${OPEN[r.level]} Here is something that may help:<ul>${tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>Would you like to tell me more about what's been going on?`;
+  if(r.level==="high")h+=HELP+(consentOn()?"<br><em>Your trusted contact has been alerted, as you asked.</em>":"");
+  h+=`<br><span class="tag ${r.level}">Risk: ${r.level}${r.signals.length?" · "+esc(r.signals.join(", ")):""}</span>`;
+  return{cls:"b",html:h};
+}
+function add(cls,html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight}
+function say(t){
+  t=t.trim();if(!t)return;
+  add("u",esc(t));
+  const r=reply(t);setTimeout(()=>add(r.cls,r.html),350);
+}
+add("b","Hi, I'm MindCare. This is a safe, judgment-free space. How are you feeling today?<br><span class=\"tag low\">Not a substitute for professional medical advice</span>");
+const CHIPS=["I'm stressed about exams and can't sleep","I feel lonely and nothing seems to matter","Give me some self-care tips"];
+$("chips").innerHTML=CHIPS.map((c,i)=>`<button class="chip" data-i="${i}">${c}</button>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)say(CHIPS[+b.dataset.i])});
+$("send").addEventListener("submit",e=>{e.preventDefault();say($("msg").value);$("msg").value=""});
+
+const SAMPLE=[{m:7,s:7.5},{m:6,s:7},{m:6,s:6.5},{m:5,s:6},{m:4,s:5},{m:3,s:4.5}];
+let days,isSample=true;
+try{const saved=JSON.parse(localStorage.getItem("mc-days")||"null");if(Array.isArray(saved)&&saved.length){days=saved;isSample=false}}catch(e){}
+if(!days)days=SAMPLE.slice();
+const store=()=>{try{localStorage.setItem("mc-days",JSON.stringify(days))}catch(e){}};
+function forecast(){
+  if(days.length<3)return null;
+  const r=days.slice(-7),ms=r.map(d=>d.m);
+  const trend=(ms[ms.length-1]-ms[0])/(ms.length-1);
+  const sleep=r.reduce((a,d)=>a+d.s,0)/r.length;
+  const pm=Math.max(1,Math.min(10,ms[ms.length-1]+trend));
+  return{stress:Math.round(Math.min(10,(10-pm)*.7+Math.max(0,7-sleep)*.8)*10)/10,pm,sleep};
+}
+function draw(){
+  const r=days.slice(-7);
+  $("chart").innerHTML=r.map(d=>`<div class="bar${d.m<=3?" low":""}"><span>${d.m}</span><i style="height:${d.m*9}%"></i></div>`).join("");
+  $("days").innerHTML=r.map((d,i)=>`<span>Day ${days.length-r.length+i+1}</span>`).join("");
+  const f=forecast(),fc=$("fc");
+  if(!f){fc.className="fc";fc.innerHTML=`Log ${3-days.length} more day${3-days.length===1?"":"s"} to see your stress forecast.`}
+  else{
+    const warn=f.stress>=6;fc.className="fc"+(warn?" warn":"");
+    fc.innerHTML=`Predicted stress tomorrow<b>${f.stress} / 10</b>${warn?"Stress peak likely. Plan a lighter day, protect your sleep and try the breathing exercise below.":"Looks manageable. Keep your routine going."}`;
+  }
+  $("samplenote").style.display=isSample?"":"none";
+}
+$("mood").addEventListener("input",e=>$("moodv").textContent=e.target.value);
+$("add").addEventListener("click",()=>{
+  if(isSample){days=[];isSample=false}
+  const s=parseFloat($("sleep").value);
+  days.push({m:+$("mood").value,s:isNaN(s)?7:Math.max(0,Math.min(14,s))});
+  store();draw();
+});
+$("reset").addEventListener("click",()=>{days=[];isSample=false;store();draw()});
+draw();
+
+const TIPS=[["5-4-3-2-1 grounding","Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell and 1 you taste."],["Sleep routine","Same bedtime every night, screens away an hour before, no caffeine after 4 pm."],["One small reach-out","Send a short message to someone you trust. Connection protects mental health."],["Move for 20 minutes","A walk outside lifts mood and helps you sleep."]];
+$("tips").innerHTML=TIPS.map(t=>`<div class="tip"><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join("");
+
+const PH=[["Breathe in",1],["Hold",1],["Breathe out",.7],["Hold",.7]];
+let timer=null,step=0,count=0;
+function tick(){
+  const [label,scale]=PH[step%4];
+  $("orb").textContent=label+" · "+(4-count);
+  if(count===0)$("orb").style.transform=`scale(${scale})`;
+  count++;if(count===4){count=0;step++}
+  if(step>=32)stop();
+}
+function stop(){clearInterval(timer);timer=null;step=0;count=0;$("orb").textContent="Well done";$("orb").style.transform="scale(.7)";$("breathe").textContent="Start breathing"}
+$("breathe").addEventListener("click",()=>{if(timer){stop();return}$("breathe").textContent="Stop";tick();timer=setInterval(tick,1000)});
+}
+</script>
+</body>
+</html>
