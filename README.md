@@ -26,6 +26,7 @@ requirements.txt     Python dependencies
 static/style.css     UI styling
 templates/index.html Chat, daily check-in, mood chart and stress forecast
 Dockerfile           Container image for IBM Cloud Code Engine
+tests/test_app.py    Pytest suite: risk levels, crisis escalation, consent, forecast
 docs/                Problem statement, presentation, architecture diagram
 ```
 
@@ -36,6 +37,8 @@ pip install -r requirements.txt
 cp .env.example .env   # add your watsonx.ai API key and project ID
 python app.py          # open http://localhost:5000
 ```
+
+Run the tests with `pip install -r requirements-dev.txt && pytest`.
 
 Without watsonx.ai credentials the app runs in offline mode: all agents work, and the support agent uses built-in replies instead of Granite.
 

@@ -115,19 +115,31 @@ def granite_chat(system_prompt, user_message):
 # ---------------------------------------------------------------------------
 # Agents
 # ---------------------------------------------------------------------------
-CRISIS_PATTERNS = [r"kill myself", r"end my life", r"suicid", r"want to die", r"no point (of|in) living",
-                   r"point of living", r"self[- ]harm", r"hurt myself", r"better off without me"]
+CRISIS_PATTERNS = [
+    r"kill(ing)? myself", r"end(ing)? my (own )?life", r"take my (own )?life", r"suicid",
+    r"(want|wanna|going) to die", r"wish i (was|were) dead", r"don'?t want to (live|be alive|be here|exist)",
+    r"no (point|reason) (of |in |to )?(living|live|going on)", r"point of living", r"not worth living",
+    r"end it all", r"can'?t go on", r"self[- ]?harm", r"hurt(ing)? myself", r"cut(ting)? myself",
+    r"better off without me", r"overdose",
+    # Hindi / Hinglish
+    r"marna chahta", r"marna chahti", r"jeena nahi", r"khudkushi", r"aatmahatya", r"atmahatya",
+]
 DISTRESS_WORDS = {"hopeless": 3, "worthless": 3, "alone": 2, "lonely": 2, "empty": 2, "matter": 1,
-                  "anxious": 2, "panic": 2, "stressed": 1, "can't sleep": 2,
-                  "tired": 1, "cry": 2, "burden": 3, "trapped": 3, "sad": 1}
+                  "anxious": 2, "panic": 2, "stressed": 1, "can't sleep": 2, "cannot sleep": 2,
+                  "tired": 1, "cry": 2, "crying": 2, "burden": 3, "trapped": 3, "sad": 1, "numb": 2}
+
+def _normalise(text):
+    """Lower-case and turn curly apostrophes (common on phones) into straight ones."""
+    return text.lower().replace("\u2019", "'").replace("\u2018", "'")
 
 def safety_guard(text):
     """Safety Guard: crisis override runs before every other agent."""
-    return any(re.search(p, text.lower()) for p in CRISIS_PATTERNS)
+    lower = _normalise(text)
+    return any(re.search(p, lower) for p in CRISIS_PATTERNS)
 
 def early_detection_agent(text):
     """Early Detection Agent: score distress signals and assign a risk level."""
-    lower = text.lower()
+    lower = _normalise(text)
     if safety_guard(lower):
         return {"level": "crisis", "score": 10, "signals": ["self-harm language"]}
     signals = [w for w in DISTRESS_WORDS if re.search(rf"\b{re.escape(w)}\b", lower)]
