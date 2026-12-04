@@ -21,7 +21,7 @@ load_dotenv()
 WATSONX_API_KEY = os.getenv("WATSONX_API_KEY", "")
 WATSONX_PROJECT_ID = os.getenv("WATSONX_PROJECT_ID", "")
 WATSONX_URL = os.getenv("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
-GRANITE_MODEL_ID = os.getenv("GRANITE_MODEL_ID", "ibm/granite-3-8b-instruct")
+GRANITE_MODEL_ID = os.getenv("GRANITE_MODEL_ID", "ibm/granite-4-h-small")
 
 DISCLAIMER = ("MindCare AI is not a substitute for professional medical advice. "
               "If you are in danger, please call Tele-MANAS 14416 or emergency 112.")
@@ -153,9 +153,13 @@ def awareness_agent(text):
 
 def empathetic_support_agent(text, risk, resources):
     """Empathetic Support Agent: Granite-generated empathetic reply grounded in retrieved context."""
-    system = ("You are MindCare AI, a warm, non-judgmental mental health support companion. "
-              "Listen actively, validate feelings, and suggest gentle coping steps using ONLY the "
-              "context provided. Never diagnose or prescribe. Keep replies under 120 words.\n"
+    system = ("You are MindCare AI, a supportive wellbeing companion inside a mental health awareness app. "
+              "The app's safety layer has already handled any crisis, so it is safe and appropriate for you "
+              "to respond. Never refuse or say you cannot help. In 3-5 warm sentences: reflect the person's "
+              "feelings in your own words, validate them, offer one or two gentle coping ideas drawn ONLY from "
+              "the context below, and end with a caring open question. If the risk level is moderate or high, "
+              "also gently encourage talking to someone they trust or a counselor. Never diagnose or prescribe, "
+              "and never claim personal feelings or experiences of your own.\n"
               f"Context: {' '.join(resources)}\nUser risk level: {risk['level']}")
     reply = granite_chat(system, text)
     if reply:
