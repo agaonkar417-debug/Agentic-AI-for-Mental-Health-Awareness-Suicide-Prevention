@@ -1,0 +1,71 @@
+# MindCare AI – Agentic AI for Mental Health Awareness & Suicide Prevention
+
+MindCare AI is a multi-agent mental health companion built with **IBM Bob**, **IBM watsonx.ai** and **IBM Granite** models. It listens with empathy, detects distress early, forecasts stress peaks and connects people to human help when it matters most.
+
+> **Disclaimer:** MindCare AI is a supportive tool and **not a substitute for professional medical advice, diagnosis or treatment**. If you are in crisis, call **Tele-MANAS 14416** (free, 24×7, India) or emergency **112**.
+
+## Agents
+
+| Agent | What it does |
+|---|---|
+| Safety Guard (crisis override) | Checks every message for self-harm language first and escalates straight to human support |
+| Awareness & Education Agent | Retrieves coping strategies, mindfulness and self-care guidance (RAG) |
+| Early Detection Agent | Scores distress signals in chats and journal entries and assigns a risk level |
+| Empathetic Support Agent | Generates warm, non-judgmental replies with IBM Granite on watsonx.ai, grounded in retrieved context |
+| Risk Prediction & Prevention Agent | Forecasts next-day stress from mood and sleep check-ins and suggests preventive steps |
+| Human Support Connector Agent | Shares helplines and sends consent-based alerts to a trusted contact |
+
+![Architecture](docs/architecture_diagram.png)
+
+## Project structure
+
+```
+app.py               Flask backend: agents, RAG, watsonx.ai Granite client, API routes
+requirements.txt     Python dependencies
+.env.example         watsonx.ai settings template (copy to .env)
+static/style.css     UI styling
+templates/index.html Chat, daily check-in, mood chart and stress forecast
+Dockerfile           Container image for IBM Cloud Code Engine
+docs/                Problem statement, presentation, architecture diagram
+```
+
+## Run locally
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env   # add your watsonx.ai API key and project ID
+python app.py          # open http://localhost:5000
+```
+
+Without watsonx.ai credentials the app runs in offline mode: all agents work, and the support agent uses built-in replies instead of Granite.
+
+## Deploy on IBM Cloud (Code Engine)
+
+1. In the IBM Cloud console open **Code Engine → Projects → Create** and create a project.
+2. In the project choose **Applications → Create**, select **Build container image from source code**, and paste this GitHub repository URL (branch `main`, Dockerfile strategy).
+3. Under **Environment variables** add `WATSONX_PROJECT_ID`, `WATSONX_URL` and `GRANITE_MODEL_ID`, and add `WATSONX_API_KEY` as a **secret** (never commit it).
+4. Set the listening port to **8080** and click **Create**. Code Engine builds the image and gives you a public URL.
+
+Or with the IBM Cloud CLI:
+
+```bash
+ibmcloud login --sso
+ibmcloud target -r us-south -g Default
+ibmcloud plugin install code-engine
+ibmcloud ce project create --name mindcare-ai
+ibmcloud ce secret create --name watsonx --from-literal WATSONX_API_KEY=<your-api-key>
+ibmcloud ce app create --name mindcare-ai --build-source https://github.com/<your-username>/<your-repo> \
+  --port 8080 --env-from-secret watsonx \
+  --env WATSONX_PROJECT_ID=<your-project-id> --env WATSONX_URL=https://us-south.ml.cloud.ibm.com \
+  --env GRANITE_MODEL_ID=ibm/granite-3-8b-instruct
+```
+
+## Tech stack
+
+IBM Bob · IBM watsonx.ai · IBM Granite · IBM Cloud Code Engine · RAG · Flask · HTML/CSS/JS
+
+## Privacy & safety
+
+- Crisis messages bypass normal flow and show helplines immediately
+- Alerts to a trusted contact are sent only with explicit opt-in consent
+- API keys live in environment variables or Code Engine secrets, never in the repository

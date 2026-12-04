@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindCare AI – Mental Health Companion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>MindCare AI</h1>
+    <p>Agentic AI for Mental Health Awareness &amp; Suicide Prevention · IBM watsonx.ai + Granite</p>
+  </header>
+  <div class="disclaimer">⚠️ {{ disclaimer }}</div>
+
+  <main>
+    <section class="card">
+      <h2>Talk to MindCare</h2>
+      <div id="chat-window">
+        <div class="msg bot">Hi, I'm MindCare. This is a safe, judgment-free space. How are you feeling today?</div>
+      </div>
+      <form class="chat-input" id="chat-form">
+        <input id="chat-text" placeholder="Share what's on your mind..." autocomplete="off" required>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <aside>
+      <section class="card checkin">
+        <h2>Daily Check-in</h2>
+        <label for="mood">Mood (1 = very low, 10 = great): <b id="mood-val">5</b></label>
+        <input type="range" id="mood" min="1" max="10" value="5">
+        <label for="sleep">Hours of sleep</label>
+        <input type="number" id="sleep" min="0" max="14" step="0.5" value="7">
+        <label for="note">Journal (optional)</label>
+        <textarea id="note" placeholder="How was your day?"></textarea>
+        <button id="checkin-btn">Save check-in</button>
+        <div id="mood-chart"></div>
+        <div id="forecast">Log at least 3 check-ins to see your stress forecast.</div>
+      </section>
+      <section class="helpline">
+        <strong>Need to talk to someone now?</strong><br>
+        Tele-MANAS: <b>14416</b> (free, 24x7) · Emergency: <b>112</b>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const chat = document.getElementById("chat-window");
+    const addMsg = (html, cls) => {
+      const div = document.createElement("div");
+      div.className = "msg " + cls;
+      div.innerHTML = html;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    };
+    const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+    document.getElementById("chat-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const input = document.getElementById("chat-text");
+      const message = input.value.trim();
+      if (!message) return;
+      addMsg(esc(message), "user");
+      input.value = "";
+      const res = await fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+                                            body: JSON.stringify({message})});
+      const data = await res.json();
+      let html = esc(data.reply).replace(/\n/g, "<br>");
+      html += `<br><span class="risk ${data.risk.level}">Risk: ${data.risk.level}</span>`;
+      if (data.support) {
+        html += "<br><br><b>Talk to a human now:</b><br>" +
+          data.support.helplines.map(h => `${esc(h.name)}: <b>${esc(h.contact)}</b>`).join("<br>");
+        if (data.support.alert) html += `<br><i>${esc(data.support.alert)}</i>`;
+      }
+      addMsg(html, data.risk.level === "crisis" ? "bot crisis" : "bot");
+    });
+
+    const mood = document.getElementById("mood");
+    mood.oninput = () => document.getElementById("mood-val").textContent = mood.value;
+
+    const drawChart = moods => {
+      document.getElementById("mood-chart").innerHTML = moods.map(m =>
+        `<div class="bar" style="height:${m.mood * 10}%"><span>${m.day}</span></div>`).join("");
+    };
+
+    document.getElementById("checkin-btn").addEventListener("click", async () => {
+      await fetch("/api/checkin", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({mood: mood.value, sleep: document.getElementById("sleep").value,
+                              note: document.getElementById("note").value})});
+      document.getElementById("note").value = "";
+      const dash = await (await fetch("/api/dashboard")).json();
+      drawChart(dash.moods);
+      const f = dash.forecast;
+      document.getElementById("forecast").innerHTML = f.forecast === null ? f.message :
+        `<b>Predicted stress tomorrow: ${f.forecast}/10</b><br>${f.message}`;
+    });
+  </script>
+</body>
+</html>
