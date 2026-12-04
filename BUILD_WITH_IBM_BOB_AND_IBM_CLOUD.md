@@ -57,7 +57,7 @@ Option B – IBM Cloud console: push the project to GitHub first, then **Code En
 Create an empty public repository on GitHub, then in Bob's terminal:
 
 ```bash
-git remote add origin https://github.com/<your-username>/<your-repo>.git
+git remote add origin https://github.com/agaonkar417-debug/Agentic-AI-for-Mental-Health-Awareness-Suicide-Prevention.git
 git push -u origin main
 ```
 

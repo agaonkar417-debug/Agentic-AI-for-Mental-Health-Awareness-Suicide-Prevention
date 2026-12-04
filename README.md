@@ -70,7 +70,7 @@ ibmcloud target -r us-south -g Default
 ibmcloud plugin install code-engine
 ibmcloud ce project create --name mindcare-ai
 ibmcloud ce secret create --name watsonx --from-literal WATSONX_API_KEY=<your-api-key>
-ibmcloud ce app create --name mindcare-ai --build-source https://github.com/<your-username>/<your-repo> \
+ibmcloud ce app create --name mindcare-ai --build-source https://github.com/agaonkar417-debug/Agentic-AI-for-Mental-Health-Awareness-Suicide-Prevention \
   --port 8080 --env-from-secret watsonx \
   --env WATSONX_PROJECT_ID=5cbbd631-1d5b-49f9-9a3a-61adb33d6b3c --env WATSONX_URL=https://us-south.ml.cloud.ibm.com \
   --env GRANITE_MODEL_ID=ibm/granite-4-h-small
