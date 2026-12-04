@@ -61,7 +61,7 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
 .chart{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:16px;border-bottom:1px solid var(--line)}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--soft)}
 .bar i{display:block;width:100%;background:var(--teal);border-radius:3px 3px 0 0}
-.bar.low i{background:var(--red)}
+.bar.dip i{background:var(--red)}
 .days{display:flex;gap:6px}.days span{flex:1;text-align:center;font-size:12px;color:var(--soft)}
 .fc{margin-top:12px;padding:12px;background:var(--tealbg);font-size:14px}
 .fc b{font-size:22px;display:block;white-space:nowrap}
@@ -144,7 +144,7 @@ footer b{color:#fff}
 <section class="band" id="how"><div class="wrap">
   <h2 class="sec">Five agents, one safe conversation</h2>
   <p class="sub">Every message passes the safety guard first. If it finds crisis language, everything else stops and you are shown human help straight away.</p>
-  <div class="route"><span>Your message</span><em>→</em><span class="g">Safety guard</span><em>→</em><span>IBM Bob orchestrator</span><em>→</em><span>Specialised agents</span><em>→</em><span>Reply, dashboard, alerts</span></div>
+  <div class="route"><span>Your message</span><em>→</em><span class="g">Safety guard</span><em>→</em><span>Orchestrator</span><em>→</em><span>Specialised agents</span><em>→</em><span>Reply, dashboard, alerts</span></div>
   <div class="flow" id="flow"></div>
 </div></section>
 
@@ -172,12 +172,12 @@ footer b{color:#fff}
   <h2 class="sec">Built with IBM watsonx.ai and Granite</h2>
   <p class="sub">A multi-agent system grounded in trusted sources, designed safety-first and deployable on IBM Cloud.</p>
   <div class="tech">
-    <div><h3>IBM Bob</h3><p>Designs and orchestrates the agent workflow, including the crisis-escalation path.</p></div>
-    <div><h3>IBM Granite</h3><p>Generates warm, grounded replies and reasons about risk.</p></div>
-    <div><h3>watsonx.ai</h3><p>Model deployment, embeddings and AI governance.</p></div>
-    <div><h3>RAG knowledge base</h3><p>WHO mhGAP, NIMH guidance, PHQ-9 / GAD-7 signals, CBT and mindfulness techniques.</p></div>
+    <div><h3>IBM Bob</h3><p>Project rules and plan for building the agents: AGENTS.md, .bob/ mode rules and mindcare-plan.md.</p></div>
+    <div><h3>IBM Granite</h3><p>ibm/granite-4-h-small generates warm replies grounded in the retrieved guidance.</p></div>
+    <div><h3>watsonx.ai</h3><p>Hosts Granite through its chat API in the Dallas region, with IAM authentication.</p></div>
+    <div><h3>RAG knowledge base</h3><p>Guidance based on WHO mhGAP, NIMH, CBT and mindfulness practice, retrieved by similarity search.</p></div>
     <div><h3>IBM Cloud Code Engine</h3><p>Runs the Flask app as a container with secrets kept out of the code.</p></div>
-    <div><h3>Privacy by design</h3><p>Opt-in alerts only, encrypted storage, and you can delete your data at any time.</p></div>
+    <div><h3>Privacy by design</h3><p>Opt-in alerts only. Check-ins stay private to each visitor and can be cleared at any time.</p></div>
   </div>
 </div></section>
 
@@ -234,11 +234,11 @@ const HELP=`<br><br><strong>Talk to a person now:</strong><br>Tele-MANAS <strong
 function reply(t){
   const r=detect(t);
   if(r.level==="crisis"){
-    return{cls:"b c",html:`I'm really sorry you're feeling this way, and I'm glad you told me. You don't have to face this alone. Please reach out right now to someone trained to help:${HELP}${consentOn()?"<br><br><em>Your trusted contact has been alerted, as you asked.</em>":"<br><br>Would you like to tell someone you trust? You can turn on alerts in the check-in panel."}<br><span class="tag crisis">Risk: crisis · escalated to human support</span>`};
+    return{cls:"b c",html:`I'm really sorry you're feeling this way, and I'm glad you told me. You don't have to face this alone. Please reach out right now to someone trained to help:${HELP}${consentOn()?"<br><br><em>Your trusted contact has been alerted, as you asked (demo: no real message is sent).</em>":"<br><br>Would you like to tell someone you trust? You can turn on alerts in the check-in panel."}<br><span class="tag crisis">Risk: crisis · escalated to human support</span>`};
   }
   const tips=retrieve(t);
   let h=`${OPEN[r.level]} Here is something that may help:<ul>${tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>Would you like to tell me more about what's been going on?`;
-  if(r.level==="high")h+=HELP+(consentOn()?"<br><em>Your trusted contact has been alerted, as you asked.</em>":"");
+  if(r.level==="high")h+=HELP+(consentOn()?"<br><em>Your trusted contact has been alerted, as you asked (demo: no real message is sent).</em>":"");
   h+=`<br><span class="tag ${r.level}">Risk: ${r.level}${r.signals.length?" · "+esc(r.signals.join(", ")):""}</span>`;
   return{cls:"b",html:h};
 }
@@ -269,7 +269,7 @@ function forecast(){
 }
 function draw(){
   const r=days.slice(-7);
-  $("chart").innerHTML=r.map(d=>`<div class="bar${d.m<=3?" low":""}"><span>${d.m}</span><i style="height:${d.m*9}%"></i></div>`).join("");
+  $("chart").innerHTML=r.map(d=>`<div class="bar${d.m<=3?" dip":""}"><span>${d.m}</span><i style="height:${d.m*9}%"></i></div>`).join("");
   $("days").innerHTML=r.map((d,i)=>`<span>Day ${days.length-r.length+i+1}</span>`).join("");
   const f=forecast(),fc=$("fc");
   if(!f){fc.className="fc";fc.innerHTML=`Log ${3-days.length} more day${3-days.length===1?"":"s"} to see your stress forecast.`}
