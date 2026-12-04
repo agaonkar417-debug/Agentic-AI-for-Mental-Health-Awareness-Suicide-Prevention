@@ -38,6 +38,11 @@ static/style.css     UI styling
 templates/index.html Chat, daily check-in, mood chart and stress forecast
 Dockerfile           Container image for IBM Cloud Code Engine
 tests/test_app.py    Pytest suite: risk levels, crisis escalation, consent, forecast, privacy
+AGENTS.md            IBM Bob project rules (all modes)
+.bob/rules-agent/    IBM Bob rules for Agent mode (editing code)
+.bob/rules-ask/      IBM Bob rules for Ask mode (explaining code)
+.bob/rules-plan/     IBM Bob rules for Plan mode (writing plans)
+mindcare-plan.md     Project plan: sub-tasks, status and next steps
 website/index.html   Standalone static demo page (no backend needed)
 LICENSE              MIT License
 docs/                Problem statement, presentation, architecture diagram
