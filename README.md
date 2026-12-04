@@ -15,6 +15,17 @@ MindCare AI is a multi-agent mental health companion built with **IBM Bob**, **I
 | Risk Prediction & Prevention Agent | Forecasts next-day stress from mood and sleep check-ins and suggests preventive steps |
 | Human Support Connector Agent | Shares helplines and sends consent-based alerts to a trusted contact |
 
+## Features
+
+- **Companion chat** with live IBM Granite replies, a risk badge on every answer, and a "How this reply was made" trace showing which agents ran
+- **Crisis override**: self-harm language (including Hinglish and phone-keyboard apostrophes) skips the AI and shows helplines immediately
+- **Daily check-in** for mood, sleep and an optional journal, with a 7-day mood chart and tomorrow's stress forecast
+- **Consent-based alerts** to a trusted contact (demo: no real message is sent)
+- **Guided box breathing** and coping tips
+- **Private by default**: each visitor's check-ins live in their own signed session cookie, never shared with other users
+
+![MindCare AI app](docs/app_screenshot.png)
+
 ![Architecture](docs/architecture_diagram.png)
 
 ## Project structure
@@ -26,7 +37,9 @@ requirements.txt     Python dependencies
 static/style.css     UI styling
 templates/index.html Chat, daily check-in, mood chart and stress forecast
 Dockerfile           Container image for IBM Cloud Code Engine
-tests/test_app.py    Pytest suite: risk levels, crisis escalation, consent, forecast
+tests/test_app.py    Pytest suite: risk levels, crisis escalation, consent, forecast, privacy
+website/index.html   Standalone static demo page (no backend needed)
+LICENSE              MIT License
 docs/                Problem statement, presentation, architecture diagram
 ```
 
@@ -46,7 +59,7 @@ Without watsonx.ai credentials the app runs in offline mode: all agents work, an
 
 1. In the IBM Cloud console open **Code Engine → Projects → Create** and create a project.
 2. In the project choose **Applications → Create**, select **Build container image from source code**, and paste this GitHub repository URL (branch `main`, Dockerfile strategy).
-3. Under **Environment variables** add `WATSONX_PROJECT_ID`, `WATSONX_URL` and `GRANITE_MODEL_ID`, and add `WATSONX_API_KEY` as a **secret** (never commit it).
+3. Under **Environment variables** add `WATSONX_PROJECT_ID`, `WATSONX_URL` and `GRANITE_MODEL_ID`, and add `WATSONX_API_KEY` and `FLASK_SECRET_KEY` (any long random string) as **secrets** (never commit them).
 4. Set the listening port to **8080** and click **Create**. Code Engine builds the image and gives you a public URL.
 
 Or with the IBM Cloud CLI:
@@ -72,3 +85,7 @@ IBM Bob · IBM watsonx.ai · IBM Granite · IBM Cloud Code Engine · RAG · Flas
 - Crisis messages bypass normal flow and show helplines immediately
 - Alerts to a trusted contact are sent only with explicit opt-in consent
 - API keys live in environment variables or Code Engine secrets, never in the repository
+
+## License
+
+MIT – see [LICENSE](LICENSE).

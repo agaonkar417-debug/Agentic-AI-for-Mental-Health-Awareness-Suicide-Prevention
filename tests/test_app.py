@@ -5,11 +5,9 @@ import app as mindcare
 
 
 @pytest.fixture(autouse=True)
-def offline_and_clean(monkeypatch):
-    # Never call watsonx.ai during tests; reset in-memory state.
+def offline(monkeypatch):
+    # Never call watsonx.ai during tests.
     monkeypatch.setattr(mindcare, "granite_chat", lambda *a, **k: None)
-    mindcare.MOOD_LOG.clear()
-    mindcare.CONSENT.update(alerts=False, trusted_contact="")
 
 
 @pytest.fixture
@@ -82,3 +80,34 @@ def test_stress_forecast_after_three_checkins(client):
     forecast = client.get("/api/dashboard").get_json()["forecast"]
     assert forecast["forecast"] >= 6
     assert "Stress peak likely" in forecast["message"]
+
+
+def test_reply_includes_agent_trace(client):
+    data = chat(client, "I'm stressed about exams")
+    agents = [step["agent"] for step in data["trace"]]
+    assert agents[:4] == ["Safety Guard", "Early Detection", "Awareness & Education", "Empathetic Support"]
+    assert data["trace"][3]["result"] == "offline fallback"
+
+
+def test_crisis_trace_skips_ai(client):
+    agents = [step["agent"] for step in chat(client, "I want to end my life")["trace"]]
+    assert agents == ["Safety Guard", "Human Support Connector"]
+
+
+def test_checkins_are_private_per_visitor():
+    first, second = mindcare.app.test_client(), mindcare.app.test_client()
+    for mood in (6, 5, 4):
+        first.post("/api/checkin", json={"mood": mood, "sleep": 6})
+    assert len(first.get("/api/dashboard").get_json()["moods"]) == 3
+    assert second.get("/api/dashboard").get_json()["moods"] == []
+
+
+def test_crisis_journal_note_returns_helplines(client):
+    data = client.post("/api/checkin", json={"mood": 2, "sleep": 4, "note": "I want to die"}).get_json()
+    assert data["risk"]["level"] == "crisis"
+    assert data["support"]["helplines"]
+
+
+def test_bad_checkin_values_are_clamped(client):
+    entry = client.post("/api/checkin", json={"mood": "99", "sleep": "abc"}).get_json()["entry"]
+    assert entry["mood"] == 10 and entry["sleep"] == 7

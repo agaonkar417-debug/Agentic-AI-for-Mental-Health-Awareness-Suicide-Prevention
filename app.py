@@ -14,7 +14,7 @@ from datetime import datetime
 
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, session
 
 load_dotenv()
 
@@ -32,8 +32,20 @@ HELPLINES = [
 ]
 
 app = Flask(__name__)
-MOOD_LOG = []          # demo in-memory store: {"date", "mood", "sleep", "note"}
-CONSENT = {"alerts": False, "trusted_contact": ""}
+# Signs the per-visitor session cookie. Set FLASK_SECRET_KEY in production so sessions survive restarts.
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or os.urandom(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+
+MAX_DAYS = 14  # check-ins kept per visitor (stored in their own signed session cookie, never shared)
+
+def mood_log():
+    return session.setdefault("moods", [])
+
+def consent_settings():
+    return session.setdefault("consent", {"alerts": False, "trusted_contact": ""})
+
+def granite_configured():
+    return bool(WATSONX_API_KEY and WATSONX_PROJECT_ID) and not WATSONX_API_KEY.startswith("your_")
 
 # ---------------------------------------------------------------------------
 # RAG knowledge base (WHO mhGAP / NIMH-style guidance, coping strategies)
@@ -95,7 +107,7 @@ def _iam_token():
 
 def granite_chat(system_prompt, user_message):
     """Call IBM Granite on watsonx.ai. Returns None if not configured or on error."""
-    if not (WATSONX_API_KEY and WATSONX_PROJECT_ID) or WATSONX_API_KEY.startswith("your_"):
+    if not granite_configured():
         return None  # offline mode: agents fall back to built-in replies
     try:
         resp = requests.post(
@@ -163,17 +175,17 @@ def empathetic_support_agent(text, risk, resources):
               f"Context: {' '.join(resources)}\nUser risk level: {risk['level']}")
     reply = granite_chat(system, text)
     if reply:
-        return reply
+        return reply, f"IBM Granite ({GRANITE_MODEL_ID})"
     # Offline fallback so the demo works without watsonx credentials
     return ("Thank you for sharing this with me. It sounds like you're carrying a lot right now, "
             "and your feelings are completely valid. Here is something that may help: "
-            f"{resources[0]} Would you like to talk more about what's been on your mind?")
+            f"{resources[0]} Would you like to talk more about what's been on your mind?"), "offline fallback"
 
-def risk_prediction_agent():
+def risk_prediction_agent(log):
     """Risk Prediction & Prevention Agent: forecast next-day stress from mood and sleep trends."""
-    if len(MOOD_LOG) < 3:
+    if len(log) < 3:
         return {"forecast": None, "message": "Log at least 3 check-ins to see your stress forecast."}
-    recent = MOOD_LOG[-7:]
+    recent = log[-7:]
     moods = [m["mood"] for m in recent]
     trend = (moods[-1] - moods[0]) / (len(moods) - 1)
     avg_sleep = sum(m["sleep"] for m in recent) / len(recent)
@@ -184,28 +196,39 @@ def risk_prediction_agent():
     return {"forecast": stress, "predicted_mood": round(predicted_mood, 1), "message": tip}
 
 def human_support_agent(risk):
-    """Human Support Connector Agent: helplines + consent-based alert."""
-    alert_sent = risk["level"] in ("high", "crisis") and CONSENT["alerts"] and CONSENT["trusted_contact"]
+    """Human Support Connector Agent: helplines + consent-based alert (demo: no message is really sent)."""
+    consent = consent_settings()
+    alert_sent = risk["level"] in ("high", "crisis") and consent["alerts"] and consent["trusted_contact"]
     return {"helplines": HELPLINES,
-            "alert": f"Alert sent to {CONSENT['trusted_contact']}" if alert_sent else None}
+            "alert": f"Alert sent to {consent['trusted_contact']}" if alert_sent else None}
 
 # ---------------------------------------------------------------------------
 # Orchestrator (IBM Bob designs/coordinates this workflow)
 # ---------------------------------------------------------------------------
 def orchestrate(message):
     risk = early_detection_agent(message)
+    detail = risk["level"] + (f" ({', '.join(risk['signals'])})" if risk["signals"] else "")
     if risk["level"] == "crisis":
         support = human_support_agent(risk)
         reply = ("I'm really sorry you're feeling this way, and I'm glad you told me. You don't have to "
                  "face this alone. Please reach out right now to a trained counselor: "
                  "Tele-MANAS 14416 (free, 24x7) or emergency 112. Would you like me to share these "
                  "with someone you trust?")
-        return {"reply": reply, "risk": risk, "support": support, "disclaimer": DISCLAIMER}
+        trace = [{"agent": "Safety Guard", "result": "crisis language found - override"},
+                 {"agent": "Human Support Connector", "result": "helplines shared"
+                  + (", trusted contact alerted" if support["alert"] else "")}]
+        return {"reply": reply, "risk": risk, "support": support, "trace": trace, "disclaimer": DISCLAIMER}
     resources = awareness_agent(message)
-    reply = empathetic_support_agent(message, risk, resources)
-    result = {"reply": reply, "risk": risk, "resources": resources, "disclaimer": DISCLAIMER}
+    reply, source = empathetic_support_agent(message, risk, resources)
+    trace = [{"agent": "Safety Guard", "result": "no crisis language"},
+             {"agent": "Early Detection", "result": detail},
+             {"agent": "Awareness & Education", "result": f"{len(resources)} resource(s) retrieved (RAG)"},
+             {"agent": "Empathetic Support", "result": source}]
+    result = {"reply": reply, "risk": risk, "resources": resources, "trace": trace, "disclaimer": DISCLAIMER}
     if risk["level"] == "high":
         result["support"] = human_support_agent(risk)
+        trace.append({"agent": "Human Support Connector", "result": "helplines shared"
+                      + (", trusted contact alerted" if result["support"]["alert"] else "")})
     return result
 
 # ---------------------------------------------------------------------------
@@ -215,31 +238,54 @@ def orchestrate(message):
 def index():
     return render_template("index.html", disclaimer=DISCLAIMER)
 
+@app.get("/api/status")
+def status():
+    return jsonify({"granite": granite_configured(), "model": GRANITE_MODEL_ID})
+
 @app.post("/api/chat")
 def chat():
-    message = (request.json or {}).get("message", "").strip()
+    message = str((request.get_json(silent=True) or {}).get("message", "")).strip()[:2000]
     if not message:
         return jsonify({"error": "Message is required"}), 400
     return jsonify(orchestrate(message))
 
+def _clamp(value, low, high, default):
+    try:
+        return max(low, min(high, float(value)))
+    except (TypeError, ValueError):
+        return default
+
 @app.post("/api/checkin")
 def checkin():
-    data = request.json or {}
-    entry = {"day": f"Day {len(MOOD_LOG) + 1}", "date": datetime.now().strftime("%d %b"), "mood": int(data.get("mood", 5)),
-             "sleep": float(data.get("sleep", 7)), "note": data.get("note", "")}
-    MOOD_LOG.append(entry)
-    risk = early_detection_agent(entry["note"]) if entry["note"] else {"level": "low"}
-    return jsonify({"entry": entry, "risk": risk, "forecast": risk_prediction_agent()})
+    data = request.get_json(silent=True) or {}
+    log = mood_log()
+    note = str(data.get("note", ""))[:1000]
+    entry = {"day": f"Day {len(log) + 1}", "date": datetime.now().strftime("%d %b"),
+             "mood": int(_clamp(data.get("mood"), 1, 10, 5)), "sleep": _clamp(data.get("sleep"), 0, 14, 7)}
+    log.append(entry)
+    session["moods"] = log[-MAX_DAYS:]
+    risk = early_detection_agent(note) if note else {"level": "low", "signals": []}
+    result = {"entry": entry, "risk": risk, "forecast": risk_prediction_agent(session["moods"])}
+    if risk["level"] in ("high", "crisis"):
+        result["support"] = human_support_agent(risk)
+    return jsonify(result)
 
 @app.get("/api/dashboard")
 def dashboard():
-    return jsonify({"moods": MOOD_LOG[-7:], "forecast": risk_prediction_agent()})
+    log = mood_log()
+    return jsonify({"moods": log[-7:], "forecast": risk_prediction_agent(log)})
+
+@app.post("/api/reset")
+def reset():
+    session.pop("moods", None)
+    return jsonify({"ok": True})
 
 @app.post("/api/consent")
 def consent():
-    data = request.json or {}
-    CONSENT.update(alerts=bool(data.get("alerts")), trusted_contact=data.get("trusted_contact", ""))
-    return jsonify(CONSENT)
+    data = request.get_json(silent=True) or {}
+    session["consent"] = {"alerts": bool(data.get("alerts")),
+                          "trusted_contact": str(data.get("trusted_contact", "")).strip()[:60]}
+    return jsonify(session["consent"])
 
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG") == "1", port=int(os.getenv("PORT", "5000")))
