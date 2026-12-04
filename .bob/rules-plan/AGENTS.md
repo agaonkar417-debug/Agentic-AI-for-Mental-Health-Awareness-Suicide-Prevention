@@ -19,11 +19,11 @@ What will change and why, in a short paragraph. Which agents are affected.
 ## Sub-Tasks
 
 ### Sub-Task N – <name>
-**Intent:** why this step exists.
-**Expected Outcomes:** what is true when it is done.
-**Files:** the files it touches.
-**Verification:** the tests or manual checks that prove it.
-**Status:** Planned / In progress / Done
+- **Intent:** why this step exists.
+- **Expected Outcomes:** what is true when it is done.
+- **Files:** the files it touches.
+- **Verification:** the tests or manual checks that prove it.
+- **Status:** Planned / In progress / Done
 ```
 
 Rules for every plan:

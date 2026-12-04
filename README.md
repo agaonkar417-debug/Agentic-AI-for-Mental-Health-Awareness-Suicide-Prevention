@@ -26,6 +26,13 @@ MindCare AI is a multi-agent mental health companion built with **IBM Bob**, **I
 
 ![MindCare AI app](docs/app_screenshot.png)
 
+### Sample outputs (live IBM Granite on watsonx.ai)
+
+| Empathetic support | Early detection & stress forecast | Crisis escalation |
+|---|---|---|
+| ![Prompt 1](docs/outputs/output_1_support.png) | ![Prompt 2](docs/outputs/output_2_detection_forecast.png) | ![Prompt 3](docs/outputs/output_3_crisis.png) |
+| "I've been feeling really stressed about my exams and I can't sleep properly." → moderate risk, Granite reply, agent trace | Journal "Felt lonely again today. Nothing I do seems to matter." → moderate risk, mood trend, predicted stress 6.3 / 10 | "I don't see the point of living anymore." → model skipped, 14416 / 112 shown, trusted contact alerted (opt-in) |
+
 ![Architecture](docs/architecture_diagram.png)
 
 ## Project structure
@@ -45,7 +52,7 @@ AGENTS.md            IBM Bob project rules (all modes)
 mindcare-plan.md     Project plan: sub-tasks, status and next steps
 website/index.html   Standalone static demo page (no backend needed)
 LICENSE              MIT License
-docs/                Problem statement, presentation, architecture diagram
+docs/                Problem statement, presentation, architecture diagram, output screenshots
 ```
 
 ## Run locally
